@@ -1,0 +1,21 @@
+name: health
+on:
+  schedule:
+    - cron: '23 */6 * * *'   # every 6 hours; a failed run makes GitHub email the repo owner
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: site is up
+        run: |
+          curl -fsS https://szarapka1.github.io/firstly-site/ | grep -q "Firstly"
+      - name: service is up
+        run: |
+          for i in 1 2 3; do
+            r=$(curl -fsSL "https://script.google.com/macros/s/AKfycbxGAu8jSOCPRNDhYXPTFgQV73dHKiTY9UPX8T2kj0kgdYfvKgubCa-_C_y1k2H9FmpuRA/exec?action=health" || true)
+            echo "$r"
+            echo "$r" | grep -q '"ok":true' && exit 0
+            sleep 20
+          done
+          echo "Firstly service health check failed"; exit 1
