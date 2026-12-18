@@ -2,6 +2,8 @@ name: publish
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 9 * * 1'   # every Monday: republish with a fresh copy of the Health Canada recall list
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +25,13 @@ jobs:
           mkdir _site
           base64 -d "$f" | tar xz -C _site
           ls _site
+      - name: refresh recall list (optional; the site works without it)
+        run: |
+          if [ -f _site/recalls.mjs ]; then
+            node _site/recalls.mjs _site/recalls.json || echo "recall refresh failed: site published without a recall list"
+            rm -f _site/recalls.mjs
+          fi
+          ls -la _site/recalls.json || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
