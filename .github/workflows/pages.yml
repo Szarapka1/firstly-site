@@ -15,11 +15,14 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: unpack
+      - name: unpack newest site pack
         run: |
+          f=$(ls site-pack-*.b64.txt 2>/dev/null | sort -V | tail -1)
+          [ -z "$f" ] && f=public-site.tgz.b64.txt
+          echo "using $f"
           mkdir _site
-          base64 -d public-site.tgz.b64.txt | tar xz -C _site
-          ls _site | head
+          base64 -d "$f" | tar xz -C _site
+          ls _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
