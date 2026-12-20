@@ -25,6 +25,7 @@ jobs:
           mkdir _site
           base64 -d "$f" | tar xz -C _site
           ls _site
+                    if [ -f img/hero-baby.jpg ]; then mkdir -p _site/img && cp img/hero-baby.jpg _site/img/hero-baby.jpg && cp img/hero-baby.jpg _site/img/feed-thumb.jpg && cp img/hero-baby.jpg _site/img/feed-baby.jpg; fi
       - name: refresh recall list (optional; the site works without it)
         run: |
           if [ -f _site/recalls.mjs ]; then
